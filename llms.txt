@@ -1,0 +1,25 @@
+# tinyeda
+
+> A tiny headless electronics design engine. A circuit text script (.eda) goes through an electrical rule check, schematic drawing, simulation, placement and 2-layer autorouting with DRC, and comes out as Gerber X2, Excellon drill, BOM, pick-and-place, KiCad board and schematic, and SPICE files. One small Rust binary, a WebAssembly build (npm package) and an MCP server with five tools. Boards need human review before fabrication.
+
+## Docs
+
+- [README](README.md): what it does, quickstart, measured results, limitations
+- [SKILL.md](SKILL.md): step-by-step workflow for an agent designing a board
+- [AGENTS.md](AGENTS.md): code layout and rules for changing tinyeda itself
+- [Language reference](src/spec.rs): the text printed by `tinyeda spec` (under 600 tokens)
+
+## Examples
+
+- [555 blinker](examples/555-blinker.eda): NE555 astable with transient simulation
+- [Sallen-Key filter](examples/sallen-key.eda): values computed from f0, sine simulation and AC sweep (Bode plot)
+- [ATtiny85 node](examples/attiny85-node.eda): USB-C, 3.3 V LDO, ATtiny85, LED, button, I2C header
+- [ATmega328P breakout](examples/mcu-breakout.eda): TQFP-32, crystal, ISP header
+- [All examples](examples/)
+
+## Optional
+
+- [npm package](npm/README.md): Node API and CLI on WebAssembly
+- [KiCad check](bench/kicad.md): every example loaded and rule-checked by KiCad 10 itself; made by bench/kicad_check.py
+- [Benchmarks](bench/bench.py): script that produces the README tables; [simulator accuracy](bench/sim_accuracy.py)
+- [Contributing](CONTRIBUTING.md)

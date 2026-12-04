@@ -1,0 +1,29 @@
+# USB-C 5 V power input: CC pull-downs ask the source for 5 V
+title "USB-C power board"
+board 32x24 corner=1
+
+net VBUS width=0.6
+
+J1 = USBC()
+J1.VBUS ~ VBUS
+J1.GND, J1.SHIELD ~ GND
+
+R1 = R(5.1k)               # CC1 pull-down (sink)
+R2 = R(5.1k)               # CC2 pull-down
+J1.CC1 ~ R1 ~ GND
+J1.CC2 ~ R2 ~ GND
+
+C1 = C(10u, 0805)
+C2 = C(100n)
+VBUS ~ C1, C2 ~ GND
+
+R3 = R(1k)
+D1 = LED(blue)
+VBUS ~ R3 ~ D1 ~ GND
+
+J2 = Terminal(2)           # 5 V out
+J2.1 ~ VBUS
+J2.2 ~ GND
+
+H1 = Hole(M3)
+H2 = Hole(M3)

@@ -1,0 +1,40 @@
+# Unity-gain Sallen-Key low-pass filter, Butterworth, about 1 kHz, single 5 V supply
+title "Sallen-Key low-pass filter"
+board 34x24 corner=1
+
+let f0 = 1k
+let c = 10n
+let r = e24(1 / (2 * pi * f0 * c * sqrt(2)))
+
+net VCC volt=5
+
+J1 = Header(1x4)
+J1.1 ~ VCC
+J1.2 ~ IN
+J1.3 ~ OUT
+J1.4 ~ GND
+
+U1 = Opamp(MCP6001, SOT-23-5)
+R1 = R(r)
+R2 = R(r)
+C1 = C(2 * c)               # feedback capacitor
+C2 = C(c)                   # to ground
+C3 = C(100n)                # decoupling
+
+IN ~ R1 ~ N1 ~ R2 ~ U1.IN+
+N1 ~ C1 ~ OUT
+U1.IN+ ~ C2 ~ GND
+U1.IN- ~ OUT ~ U1.OUT
+U1.V+ ~ VCC
+U1.V- ~ GND
+VCC ~ C3 ~ GND
+
+# simulation: 1 V peak sine at 1 kHz around mid-rail, then a frequency sweep
+# (ac=1 makes V2 the small-signal input; the corner should sit near f0 with -90 degrees)
+V1 = V(5)
+VCC ~ V1 ~ GND
+V2 = V(sin="2.5 1 1k", ac=1)
+IN ~ V2 ~ GND
+sim tran 5m step=2u
+sim ac 10 100k points=20
+probe IN OUT

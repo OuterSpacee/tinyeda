@@ -1,0 +1,69 @@
+# Discrete MOSFET H-bridge: P-channel high side, N-channel low side, NPN level shifters
+title "H-bridge motor driver"
+board 46x34 corner=1
+
+net VM volt=12 width=0.8
+net OUTA width=0.8
+net OUTB width=0.8
+net GND width=0.8
+
+J1 = Terminal(2)            # motor supply
+J1.1 ~ VM
+J1.2 ~ GND
+J2 = Terminal(2)            # motor
+J2.1 ~ OUTA
+J2.2 ~ OUTB
+J3 = Header(1x3)            # logic inputs
+J3.1 ~ IN1
+J3.2 ~ IN2
+J3.3 ~ GND
+
+Q1 = PMOS(AO3401)           # high side A
+Q2 = PMOS(AO3401)           # high side B
+Q3 = NMOS(AO3400)           # low side A
+Q4 = NMOS(AO3400)           # low side B
+Q1.S ~ VM
+Q2.S ~ VM
+Q1.D ~ OUTA ~ Q3.D
+Q2.D ~ OUTB ~ Q4.D
+Q3.S ~ GND
+Q4.S ~ GND
+
+# IN1 high: Q1 on (A to VM) and Q4 on (B to GND)
+R1 = R(10k)
+R2 = R(10k)
+VM ~ R1 ~ GA ~ Q1.G
+VM ~ R2 ~ GB ~ Q2.G
+Q5 = NPN(MMBT3904)
+Q6 = NPN(MMBT3904)
+Q5.C ~ GA
+Q6.C ~ GB
+Q5.E ~ GND
+Q6.E ~ GND
+R3 = R(1k)
+R4 = R(1k)
+IN1 ~ R3 ~ Q5.B
+IN2 ~ R4 ~ Q6.B
+IN1 ~ Q4.G
+IN2 ~ Q3.G
+R5 = R(100k)
+R6 = R(100k)
+IN1 ~ R5 ~ GND
+IN2 ~ R6 ~ GND
+
+C1 = CP(100u, RADIAL-2.5)
+C2 = C(100n)
+VM ~ C1, C2 ~ GND
+
+# simulation: 12 V supply, 10 ohm motor stand-in (VIRTUAL: not on the board),
+# IN1 and IN2 in opposite phase reverse the motor every 1 ms
+RM = R(10, VIRTUAL)
+OUTA ~ RM ~ OUTB
+V1 = V(12)
+VM ~ V1 ~ GND
+V2 = V(pulse="0 5 0.2m 1u 1u 1m 2m")
+IN1 ~ V2 ~ GND
+V3 = V(pulse="5 0 0.2m 1u 1u 1m 2m")
+IN2 ~ V3 ~ GND
+sim tran 2m step=1u
+probe OUTA OUTB GA

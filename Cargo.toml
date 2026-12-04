@@ -1,0 +1,40 @@
+[package]
+name = "tinyeda"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "A tiny headless electronics design engine: circuit script to checked schematic, simulation, routed 2-layer board and Gerbers."
+repository = "https://github.com/OuterSpacee/tinyeda"
+readme = "README.md"
+keywords = ["eda", "pcb", "gerber", "schematic", "spice"]
+categories = ["command-line-utilities", "science"]
+rust-version = "1.75"
+exclude = ["/out", "/bench/results", "/.venv", "/npm", "/target"]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tinyeda"
+path = "src/main.rs"
+
+[dependencies]
+miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }
+
+[workspace]
+members = [".", "wasm"]
+default-members = ["."]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = false
+
+[profile.dev]
+opt-level = 1
+
+[profile.test]
+opt-level = 2

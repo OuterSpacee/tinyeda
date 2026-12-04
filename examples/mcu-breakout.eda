@@ -1,0 +1,58 @@
+# ATmega328P breakout: 16 MHz crystal, reset pull-up, ISP header, all I/O on headers
+title "ATmega328P breakout"
+board 52x36 corner=1
+rules track=0.2 clearance=0.18
+
+net VCC volt=5 width=0.4
+
+U1 = ATmega328P()
+U1.VCC, U1.AVCC ~ VCC
+U1.GND ~ GND
+C1 = C(100n)
+C2 = C(100n)
+C3 = C(10u, 0805)
+U1.VCC ~ C1 ~ GND
+U1.AVCC ~ C2 ~ GND
+VCC ~ C3 ~ GND
+C4 = C(100n)
+U1.AREF ~ C4 ~ GND
+
+Y1 = Crystal(16M, XTAL-3225)
+C5 = C(22p)
+C6 = C(22p)
+U1.PB6 ~ XTAL1 ~ Y1.1
+U1.PB7 ~ XTAL2 ~ Y1.2
+Y1.GND ~ GND
+XTAL1 ~ C5 ~ GND
+XTAL2 ~ C6 ~ GND
+
+R1 = R(10k)
+VCC ~ R1 ~ RESET ~ U1.PC6
+
+
+# ISP header (AVR 6-pin)
+J4 = Header(2x3)
+J4.1 ~ U1.PB4          # MISO
+J4.2 ~ VCC
+J4.3 ~ U1.PB5          # SCK
+J4.4 ~ U1.PB3          # MOSI
+J4.5 ~ RESET
+J4.6 ~ GND
+
+# I/O headers
+J1 = Header(1x8)
+[J1.1, J1.2, J1.3, J1.4, J1.5, J1.6, J1.7, J1.8] ~ U1.PD[0..7]
+J2 = Header(1x8)
+[J2.1, J2.2, J2.3, J2.4, J2.5, J2.6] ~ U1.PC[0..5]
+J2.7 ~ VCC
+J2.8 ~ GND
+J3 = Header(1x6)
+[J3.1, J3.2, J3.3] ~ U1.PB[0..2]
+J3.4 ~ U1.PB3
+J3.5 ~ VCC
+J3.6 ~ GND
+
+# LED on PB5 (SCK)
+R2 = R(1k)
+D1 = LED(green)
+U1.PB5 ~ R2 ~ D1 ~ GND

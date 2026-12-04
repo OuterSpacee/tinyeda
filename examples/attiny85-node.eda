@@ -1,0 +1,47 @@
+# USB-C powered ATtiny85 I2C node: 3.3 V LDO, status LED, button, I2C header
+title "ATtiny85 I2C node"
+board 40x30 corner=1
+
+J1 = USBC()
+J1.VBUS ~ VBUS
+J1.GND, J1.SHIELD ~ GND
+R1 = R(5.1k)               # CC pull-downs: ask the source for 5 V
+R2 = R(5.1k)
+J1.CC1 ~ R1 ~ GND
+J1.CC2 ~ R2 ~ GND
+
+U1 = LDO(3.3, SOT-223)
+VBUS ~ U1.VIN
+U1.GND ~ GND
+U1.VOUT ~ V3V3
+C1 = C(10u, 0805)          # regulator input
+C2 = C(10u, 0805)          # regulator output
+VBUS ~ C1 ~ GND
+V3V3 ~ C2 ~ GND
+
+U2 = ATtiny85(SOIC-8)
+U2.VCC ~ V3V3
+U2.GND ~ GND
+C3 = C(100n)               # MCU decoupling
+V3V3 ~ C3 ~ GND
+
+R3 = R(330)
+D1 = LED(green)
+U2.PB1 ~ R3 ~ D1 ~ GND
+SW1 = Button()
+R4 = R(10k)
+U2.PB3 ~ SW1 ~ GND
+V3V3 ~ R4 ~ U2.PB3
+
+R5 = R(4.7k)               # I2C pull-ups
+R6 = R(4.7k)
+V3V3 ~ R5 ~ SDA
+V3V3 ~ R6 ~ SCL
+U2.PB0 ~ SDA
+U2.PB2 ~ SCL
+J2 = Header(1x4)
+J2.1 ~ V3V3
+J2.2 ~ GND
+J2.3 ~ SDA
+J2.4 ~ SCL
+nc U2.PB4, U2.PB5

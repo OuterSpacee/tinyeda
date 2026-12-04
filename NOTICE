@@ -1,0 +1,16 @@
+tinyeda
+Copyright 2026 OuterSpacee
+https://github.com/OuterSpacee/tinyeda
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). If you pass this software on, in
+source or binary form, changed or not, this NOTICE file has to go with it (section 4 of the
+licence).
+
+This software includes glyph data from the Hershey Roman Simplex font (src/font_data.rs),
+used for all text in schematics, board drawings and silkscreen.
+
+Acknowledgements required by the Hershey font distribution:
+- The Hershey Fonts were originally created by Dr. A. V. Hershey while working at the
+  U. S. National Bureau of Standards.
+- The format of the Font data in this distribution was originally created by
+  James Hurt, Cognition, Inc., 900 Technology Park Drive, Billerica, MA 01821.

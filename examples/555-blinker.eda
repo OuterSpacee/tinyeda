@@ -1,0 +1,37 @@
+# 555 LED blinker: about 1.4 Hz from a 5 V header
+title "555 LED blinker"
+board 40x30 corner=1
+
+let ra = 10k
+let rb = 47k
+let ct = 10u
+
+net VCC volt=5
+J1 = Header(1x2)
+J1.1 ~ VCC
+J1.2 ~ GND
+
+U1 = NE555(SOIC-8)
+RA = R(ra)
+RB = R(rb)
+CT = C(ct, 1206)
+CC = C(10n)
+C1 = C(100n)
+R1 = R(330)
+D1 = LED(red)
+
+VCC ~ U1.VCC, U1.RESET
+GND ~ U1.GND
+VCC ~ RA ~ DIS ~ RB ~ THR
+DIS ~ U1.DIS
+THR ~ U1.THR, U1.TRIG
+THR ~ CT ~ GND
+U1.CTRL ~ CC ~ GND
+VCC ~ C1 ~ GND
+U1.OUT ~ R1 ~ D1 ~ GND
+
+# simulation: power-on from 0 V
+V1 = V(5)
+VCC ~ V1 ~ GND
+sim tran 3 step=1m ic=0
+probe THR U1.OUT

@@ -1,0 +1,12 @@
+/target
+/.venv
+/out
+/bench/results
+/npm/*.tgz
+/npm/node_modules
+/npm/tinyeda.wasm
+/wasm/target
+__pycache__/
+*.pyc
+/npm/LICENSE
+/npm/NOTICE

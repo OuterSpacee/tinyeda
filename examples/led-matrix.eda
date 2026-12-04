@@ -1,0 +1,35 @@
+# 4x4 LED matrix driven by a 74HC595: rows source current through resistors, columns sink
+title "4x4 LED matrix"
+board 44x34 corner=1
+
+net VCC volt=5
+
+module LedRow(row, c0, c1, c2, c3) {
+  D[1..4] = LED(red)
+  row ~ D[1..4] ~ [c0, c1, c2, c3]
+}
+
+U1 = HC595(SOIC-16)
+U1.VCC ~ VCC
+U1.GND ~ GND
+U1.OE ~ GND
+U1.SRCLR ~ VCC
+nc U1.QHS
+C1 = C(100n)
+VCC ~ C1 ~ GND
+
+RR[0..3] = R(220)
+[U1.QA, U1.QB, U1.QC, U1.QD] ~ RR[0..3] ~ ROW[0..3]
+[U1.QE, U1.QF, U1.QG, U1.QH] ~ COL[0..3]
+
+X0 = LedRow(ROW0, COL0, COL1, COL2, COL3)
+X1 = LedRow(ROW1, COL0, COL1, COL2, COL3)
+X2 = LedRow(ROW2, COL0, COL1, COL2, COL3)
+X3 = LedRow(ROW3, COL0, COL1, COL2, COL3)
+
+J1 = Header(1x5)
+J1.1 ~ VCC
+J1.2 ~ SER ~ U1.SER
+J1.3 ~ SRCLK ~ U1.SRCLK
+J1.4 ~ RCLK ~ U1.RCLK
+J1.5 ~ GND

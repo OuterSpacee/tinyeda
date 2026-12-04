@@ -1,0 +1,36 @@
+# 5 V to 3.3 V linear regulator board with power LED
+title "3.3 V regulator board"
+board 30x22 corner=1
+
+net VIN volt=5 width=0.5
+net V3V3 width=0.4
+
+J1 = Header(1x2)          # 5 V in
+J1.1 ~ VIN
+J1.2 ~ GND
+
+U1 = LDO(3.3, SOT-223)
+VIN ~ U1.VIN
+U1.VOUT ~ V3V3
+U1.GND ~ GND
+
+C1 = C(10u, 0805)          # input capacitor
+C2 = C(10u, 0805)          # output capacitor
+VIN ~ C1 ~ GND
+V3V3 ~ C2 ~ GND
+
+R1 = R(1k)
+D1 = LED(green)
+V3V3 ~ R1 ~ D1 ~ GND
+
+J2 = Header(1x2)          # 3.3 V out
+J2.1 ~ V3V3
+J2.2 ~ GND
+
+# simulation: 5 V in, 100 mA load
+V1 = V(5)
+VIN ~ V1 ~ GND
+I1 = I(100m)
+V3V3 ~ I1 ~ GND
+sim op
+probe V3V3 I(R1)

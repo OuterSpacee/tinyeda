@@ -1,0 +1,25 @@
+{
+  "name": "tinyeda",
+  "version": "0.1.0",
+  "description": "Tiny headless electronics design engine (WebAssembly): circuit script to ERC, schematic, simulation, routed 2-layer board, DRC and Gerbers. Includes a CLI and an MCP server.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OuterSpacee/tinyeda.git",
+    "directory": "npm"
+  },
+  "homepage": "https://github.com/OuterSpacee/tinyeda#readme",
+  "keywords": ["eda", "pcb", "gerber", "schematic", "spice", "kicad", "mcp", "wasm", "electronics"],
+  "main": "index.js",
+  "types": "index.d.ts",
+  "bin": {
+    "tinyeda": "bin/tinyeda.js"
+  },
+  "files": ["bin/", "index.js", "index.d.ts", "tinyeda.wasm", "README.md", "LICENSE", "NOTICE"],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test.js"
+  }
+}
