@@ -39,8 +39,8 @@ full table in [Benchmarks](#benchmarks).
 
 ```sh
 npm install -g tinyeda        # WebAssembly build, Node 18 or newer; or run it once with `npx tinyeda ...`
-# or the native binary, built from source (not on crates.io yet):
-cargo install --git https://github.com/OuterSpacee/tinyeda tinyeda
+# or the native binary, built on your machine from crates.io (needs Rust):
+cargo install tinyeda
 ```
 
 Both give the same commands and the same output.
