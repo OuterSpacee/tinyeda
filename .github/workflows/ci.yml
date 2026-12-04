@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: fmt
+        run: cargo fmt --all --check
+      - name: clippy
+        run: cargo clippy --release --all-targets -- -D warnings
+      - name: test
+        run: cargo test --release
+      - name: build every example
+        shell: bash
+        run: |
+          cargo build --release
+          for f in examples/*.eda; do
+            n=$(basename "$f" .eda)
+            target/release/tinyeda build "$f" -o "out/build/$n" > /dev/null
+            tail -n 3 "out/build/$n/report.txt" | head -n 1
+            target/release/tinyeda drc "$f" > /dev/null
+          done
+      - name: binary size
+        shell: bash
+        run: ls -l target/release/tinyeda*
+
+  outputs:
+    name: independent parsers + wasm/npm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: build examples
+        run: |
+          cargo build --release
+          for f in examples/*.eda; do target/release/tinyeda build "$f" -o "out/build/$(basename "$f" .eda)" > /dev/null; done
+      - name: verify Gerber, drill and KiCad files
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --quiet gerbonara pygerber kiutils sexpdata
+          .venv/bin/python tools/verify_outputs.py out/build/*
+      - name: wasm build and npm test
+        run: |
+          sh tools/build-wasm.sh
+          cd npm && npm test && npm pack --dry-run
+      - name: wasm output equals native output
+        run: |
+          for f in examples/*.eda; do node npm/bin/tinyeda.js build "$f" -o "out/wasm/$(basename "$f" .eda)" > /dev/null; done
+          diff -r out/build out/wasm
+      - name: MCP server with the official client
+        run: |
+          .venv/bin/pip install --quiet mcp
+          .venv/bin/python tools/mcp_client_check.py target/release/tinyeda mcp
