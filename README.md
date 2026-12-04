@@ -38,12 +38,12 @@ full table in [Benchmarks](#benchmarks).
 ## Quickstart
 
 ```sh
+npm install -g tinyeda        # WebAssembly build, Node 18 or newer; or run it once with `npx tinyeda ...`
+# or the native binary, built from source (not on crates.io yet):
 cargo install --git https://github.com/OuterSpacee/tinyeda tinyeda
 ```
 
-Not on npm or crates.io yet. The WebAssembly package (same commands and output, no Rust needed
-to run it) can be built from a clone: `sh tools/build-wasm.sh && cd npm && npm pack`, then
-`npm install -g ./tinyeda-0.1.0.tgz`; after that every command below also works as `npx tinyeda ...`.
+Both give the same commands and the same output.
 
 ```text
 # blinky.eda
