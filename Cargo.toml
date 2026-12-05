@@ -9,7 +9,7 @@ readme = "README.md"
 keywords = ["eda", "pcb", "gerber", "schematic", "spice"]
 categories = ["command-line-utilities", "science"]
 rust-version = "1.75"
-exclude = ["/out", "/bench/results", "/.venv", "/npm", "/target"]
+exclude = ["/out", "/bench/results", "/.venv", "/npm", "/target", "/docs/brand"]
 
 [lib]
 path = "src/lib.rs"
