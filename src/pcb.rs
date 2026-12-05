@@ -242,12 +242,18 @@ fn line_near(a: P, e: P, r: &Rect, gap: f64) -> bool {
 
 /// Where each placed part's reference designator is printed, in the order of `b.parts`.
 /// Inside the body when it fits there; otherwise the first spot around the courtyard that is on
-/// the board and clear of pads, holes, other labels and other parts' outlines. `None` when no
-/// spot is clear: the designator is then left off the silkscreen instead of being printed over
-/// a pad (the assembly drawing and the pick-and-place file still name the part).
+/// the board and clear of pads, holes, other labels and other parts' outlines: centred on a side
+/// or lined up with a corner, at the full text height and then at 0.8 mm; then slid along a side,
+/// and the same a little further out. Parts are taken in board order; when that leaves one
+/// without a spot, the parts with the fewest spots choose first instead. `None` when no spot is
+/// clear: the designator is then left off the silkscreen instead of being printed over a pad
+/// (the assembly drawing and the pick-and-place file still name the part).
 pub fn ref_labels(d: &Design, b: &Board) -> Vec<Option<RefLabel>> {
     const EDGE: f64 = 0.3;
     const GAP: f64 = 0.15;
+    // step when sliding along a side, and how much further out the second ring is
+    const SLIDE: f64 = 0.25;
+    const RING2: f64 = 0.5;
     // openings in the solder mask: silk printed there is clipped by the fab
     let mut openings: Vec<Rect> = b
         .pads
@@ -271,73 +277,117 @@ pub fn ref_labels(d: &Design, b: &Board) -> Vec<Option<RefLabel>> {
             }
         }
     }
-    let mut placed: Vec<Rect> = Vec::new();
-    let mut out: Vec<Option<RefLabel>> = Vec::new();
-    for (i, pp) in b.parts.iter().enumerate() {
-        let name = &d.parts[pp.part].refdes;
-        let clear = |r: &Rect, own: bool| -> bool {
-            r.0 >= EDGE
-                && r.1 >= EDGE
-                && r.2 <= b.w - EDGE
-                && r.3 <= b.h - EDGE
-                && !placed.iter().any(|o| overlap(r, o, GAP))
-                && !openings.iter().any(|o| overlap(r, o, GAP))
-                && !art.iter().any(|(k, a, e, half)| (own || *k != i) && line_near(*a, *e, r, GAP + half))
-        };
-        let body = pp.body();
-        let cy = pp.courtyard();
-        let mut found: Option<RefLabel> = None;
-        let first = if name.chars().count() > 4 { 0.8 } else { 1.0 };
-        'sizes: for size in [first, 0.8] {
-            let tw = text_width(name, size);
-            let rect = |c: &(f64, f64, Anchor)| -> Rect {
-                let x0 = match c.2 {
-                    Anchor::Middle => c.0 - tw / 2.0,
-                    Anchor::Start => c.0,
-                    Anchor::End => c.0 - tw,
-                };
-                (x0, c.1 - size, x0 + tw, c.1)
+    // Every spot a part's designator may take, best first, keeping only those that are on the
+    // board and clear of pads, holes and outlines (other designators are checked further down).
+    let spots: Vec<Vec<RefLabel>> = b
+        .parts
+        .iter()
+        .enumerate()
+        .map(|(i, pp)| {
+            let name = &d.parts[pp.part].refdes;
+            let clear = |r: &Rect, own: bool| -> bool {
+                r.0 >= EDGE
+                    && r.1 >= EDGE
+                    && r.2 <= b.w - EDGE
+                    && r.3 <= b.h - EDGE
+                    && !openings.iter().any(|o| overlap(r, o, GAP))
+                    && !art.iter().any(|(k, a, e, half)| (own || *k != i) && line_near(*a, *e, r, GAP + half))
             };
-            // inside the body, when the outline leaves room and no pad is in the way
-            let (bw, bh) = (body.2 - body.0, body.3 - body.1);
-            if tw + 0.6 < bw && bh > size + 0.6 && !has_pads_inside(b, pp.part, body) {
-                let c = ((body.0 + body.2) / 2.0, (body.1 + body.3) / 2.0 + size / 2.0, Anchor::Middle);
-                let r = rect(&c);
-                // the part's own outline surrounds the text here, so only its inner strokes count
-                let inner = art.iter().any(|(k, a, e, half)| *k == i && line_near(*a, *e, &r, GAP + half));
-                if !inner && clear(&r, false) {
-                    found = Some(RefLabel { at: (c.0, c.1), size, anchor: c.2, rect: r });
-                    break 'sizes;
+            let body = pp.body();
+            let cy = pp.courtyard();
+            let mut near: Vec<RefLabel> = Vec::new();
+            let mut further: Vec<RefLabel> = Vec::new();
+            let first = if name.chars().count() > 4 { 0.8 } else { 1.0 };
+            for size in [first, 0.8] {
+                let tw = text_width(name, size);
+                let label = |c: (f64, f64, Anchor)| -> RefLabel {
+                    let x0 = match c.2 {
+                        Anchor::Middle => c.0 - tw / 2.0,
+                        Anchor::Start => c.0,
+                        Anchor::End => c.0 - tw,
+                    };
+                    RefLabel { at: (c.0, c.1), size, anchor: c.2, rect: (x0, c.1 - size, x0 + tw, c.1) }
+                };
+                // inside the body, when the outline leaves room and no pad is in the way
+                let (bw, bh) = (body.2 - body.0, body.3 - body.1);
+                if tw + 0.6 < bw && bh > size + 0.6 && !has_pads_inside(b, pp.part, body) {
+                    let l = label(((body.0 + body.2) / 2.0, (body.1 + body.3) / 2.0 + size / 2.0, Anchor::Middle));
+                    // the part's own outline surrounds the text here, so only its inner strokes count
+                    let inner = art.iter().any(|(k, a, e, half)| *k == i && line_near(*a, *e, &l.rect, GAP + half));
+                    if !inner && clear(&l.rect, false) {
+                        near.push(l);
+                    }
+                }
+                // centred on a side of the courtyard, then lined up with its corners
+                let mid = (cy.0 + cy.2) / 2.0;
+                let midy = (cy.1 + cy.3) / 2.0 + size / 2.0;
+                let (up, down) = (cy.1 - 0.2, cy.3 + size + 0.2);
+                let ring = [
+                    (mid, up, Anchor::Middle),
+                    (mid, down, Anchor::Middle),
+                    (cy.2 + 0.25, midy, Anchor::Start),
+                    (cy.0 - 0.25, midy, Anchor::End),
+                    (cy.0, up, Anchor::Start),
+                    (cy.2, up, Anchor::End),
+                    (cy.0, down, Anchor::Start),
+                    (cy.2, down, Anchor::End),
+                    (cy.2 + 0.25, cy.1 + size, Anchor::Start),
+                    (cy.2 + 0.25, cy.3, Anchor::Start),
+                    (cy.0 - 0.25, cy.1 + size, Anchor::End),
+                    (cy.0 - 0.25, cy.3, Anchor::End),
+                ];
+                near.extend(ring.into_iter().map(label).filter(|l| clear(&l.rect, true)));
+                // Slid along each side, nearest the middle first, as long as the text stays
+                // over (or beside) the courtyard; then the same a little further out.
+                let steps = |lo: f64, hi: f64| -> Vec<f64> {
+                    let (c, n) = ((lo + hi) / 2.0, ((hi - lo) / 2.0 / SLIDE).floor() as i32);
+                    (1..=n).flat_map(|k| [c - k as f64 * SLIDE, c + k as f64 * SLIDE]).collect()
+                };
+                let xs = steps(cy.0, cy.2);
+                let ys = steps(cy.1 + size / 2.0, cy.3 + size / 2.0);
+                for away in [0.0, RING2] {
+                    let (up, down) = (up - away, down + away);
+                    let (right, left) = (cy.2 + 0.25 + away, cy.0 - 0.25 - away);
+                    let mut side: Vec<(f64, f64, Anchor)> = Vec::new();
+                    if away > 0.0 {
+                        side.extend([(mid, up, Anchor::Middle), (mid, down, Anchor::Middle), (right, midy, Anchor::Start), (left, midy, Anchor::End)]);
+                    }
+                    side.extend(xs.iter().flat_map(|&x| [(x, up, Anchor::Middle), (x, down, Anchor::Middle)]));
+                    side.extend(ys.iter().flat_map(|&y| [(right, y, Anchor::Start), (left, y, Anchor::End)]));
+                    further.extend(side.into_iter().map(label).filter(|l| clear(&l.rect, true)));
                 }
             }
-            let mid = (cy.0 + cy.2) / 2.0;
-            let midy = (cy.1 + cy.3) / 2.0 + size / 2.0;
-            let (up, down) = (cy.1 - 0.2, cy.3 + size + 0.2);
-            let cands = [
-                (mid, up, Anchor::Middle),
-                (mid, down, Anchor::Middle),
-                (cy.2 + 0.25, midy, Anchor::Start),
-                (cy.0 - 0.25, midy, Anchor::End),
-                (cy.0, up, Anchor::Start),
-                (cy.2, up, Anchor::End),
-                (cy.0, down, Anchor::Start),
-                (cy.2, down, Anchor::End),
-                (cy.2 + 0.25, cy.1 + size, Anchor::Start),
-                (cy.2 + 0.25, cy.3, Anchor::Start),
-                (cy.0 - 0.25, cy.1 + size, Anchor::End),
-                (cy.0 - 0.25, cy.3, Anchor::End),
-            ];
-            if let Some(c) = cands.iter().find(|c| clear(&rect(c), true)) {
-                found = Some(RefLabel { at: (c.0, c.1), size, anchor: c.2, rect: rect(c) });
-                break 'sizes;
+            near.extend(further);
+            near
+        })
+        .collect();
+    // each part in turn takes its first spot that no earlier designator is on
+    let assign = |order: &[usize]| -> Vec<Option<RefLabel>> {
+        let mut placed: Vec<Rect> = Vec::new();
+        let mut out: Vec<Option<RefLabel>> = vec![None; b.parts.len()];
+        for &i in order {
+            if let Some(l) = spots[i].iter().find(|l| !placed.iter().any(|o| overlap(&l.rect, o, GAP))) {
+                placed.push(l.rect);
+                out[i] = Some(l.clone());
             }
         }
-        if let Some(l) = &found {
-            placed.push(l.rect);
-        }
-        out.push(found);
+        out
+    };
+    let mut order: Vec<usize> = (0..b.parts.len()).collect();
+    let out = assign(&order);
+    let missing = |v: &[Option<RefLabel>]| v.iter().filter(|l| l.is_none()).count();
+    if missing(&out) == 0 {
+        return out;
     }
-    out
+    // A part with room to spare may have taken the only spot of a cramped one: let the parts
+    // with the fewest spots choose first (ties in board order) and keep that if it leaves fewer off.
+    order.sort_by_key(|&i| spots[i].len());
+    let cramped = assign(&order);
+    if missing(&cramped) < missing(&out) {
+        cramped
+    } else {
+        out
+    }
 }
 
 pub fn silk(d: &Design, b: &Board) -> Vec<SilkShape> {

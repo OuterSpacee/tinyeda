@@ -356,7 +356,7 @@ def main():
     ignored = sorted({k for r in ok for k in r["ignored"]})
     if ignored:
         L += ["", "Checks that KiCad has switched off by default, and that are therefore not part of this: " + "; ".join(ignored) + "."]
-    L += ["", f"Reference designators: {sum(r['silk_refs'] for r in ok)} of the {sum(r['footprints'] for r in ok)} footprints have theirs on the silkscreen. tinyeda leaves one off",
+    L += ["", f"Reference designators: {sum(r['silk_refs'] for r in ok)} of the {sum(r['footprints'] for r in ok)} footprints have theirs on the silkscreen. tinyeda leaves a designator off",
           "when no place is clear of pads, holes, other text and the board edge; it is then on the fabrication layer only."]
     L += ["", "## Damaged copies: KiCad has to object", "",
           f"Copies of `{control_name}` with one thing changed by this script. They show that the checks above look at",

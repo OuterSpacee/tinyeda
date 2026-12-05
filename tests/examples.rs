@@ -142,20 +142,25 @@ fn kicad_files_hold_what_kicad_checks() {
         for id in pcb.split("(footprint \"tinyeda:").skip(1).map(|t| t.split('"').next().unwrap()) {
             assert!(files.iter().any(|f| f.0 == format!("tinyeda.pretty/{}.kicad_mod", id)), "{}: footprint {} not in the library", name, id);
         }
-        // a designator on the silkscreen is on the board and on no pad or hole opening
+        // every designator is on the silkscreen, on the board and on no pad or hole
         let labels = tinyeda::pcb::ref_labels(&d, b);
         assert_eq!(labels.len(), b.parts.len());
         for (pp, label) in b.parts.iter().zip(&labels) {
-            let Some(label) = label else { continue };
+            let refdes = &d.parts[pp.part].refdes;
+            let Some(label) = label else { panic!("{}: designator {} left off the silkscreen", name, refdes) };
             let r = label.rect;
-            assert!(r.0 > 0.0 && r.1 > 0.0 && r.2 < b.w && r.3 < b.h, "{}: {} off the board", name, d.parts[pp.part].refdes);
+            assert!(r.0 > 0.0 && r.1 > 0.0 && r.2 < b.w && r.3 < b.h, "{}: {} off the board", name, refdes);
             for pad in &b.pads {
                 let (hw, hh) = (pad.size.0 / 2.0, pad.size.1 / 2.0);
                 let hit = r.0 < pad.at.0 + hw && pad.at.0 - hw < r.2 && r.1 < pad.at.1 + hh && pad.at.1 - hh < r.3;
-                assert!(!hit, "{}: designator {} is printed over a pad", name, d.parts[pp.part].refdes);
+                assert!(!hit, "{}: designator {} is printed over a pad", name, refdes);
+            }
+            for (h, dia) in &b.holes {
+                let rr = dia / 2.0;
+                let hit = r.0 < h.0 + rr && h.0 - rr < r.2 && r.1 < h.1 + rr && h.1 - rr < r.3;
+                assert!(!hit, "{}: designator {} is printed over a hole", name, refdes);
             }
         }
-        assert!(labels.iter().filter(|x| x.is_none()).count() * 10 <= labels.len(), "{}: too many designators left off", name);
     }
 }
 

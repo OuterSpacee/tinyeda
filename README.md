@@ -26,7 +26,7 @@ with `tinyeda build examples/555-blinker.eda -o out`.
 | simulator vs. closed-form answers | RC and RL steps **0.005 %**, LC ring frequency **0.015 %**, 555 period **0.3 %**, Sallen-Key AC sweep **0.0002 dB / 0.0003°** |
 | full build (schematic, board, Gerbers, drill, BOM, PnP, KiCad project, SPICE) | **0.19 s to 1.9 s** per example; KiCad needs 1.8 s to 1.9 s to load and check one finished board |
 | `tinyeda spec` (the whole language, for an agent's context) | **598 tokens** |
-| release binary / WebAssembly module | **1222 KiB / 1095 KiB** (a KiCad 10 install: 4.8 GB in 30,750 files) |
+| release binary / WebAssembly module | **1232 KiB / 1105 KiB** (a KiCad 10 install: 4.8 GB in 30,750 files) |
 
 Numbers from `python bench/bench.py`, `python bench/kicad_check.py` and `python bench/sim_accuracy.py` on Windows 11, x86-64;
 full table in [Benchmarks](#benchmarks).
@@ -237,7 +237,7 @@ te.boardSvg(src);       // SVG text of the placed and routed board
 te.build(src, 'out');   // { code, stdout, files: [{ path, data: Buffer }, ...] }
 ```
 
-The package is the 1081 KiB WebAssembly module plus a small Node wrapper; it has no dependencies
+The package is the 1105 KiB WebAssembly module plus a small Node wrapper; it has no dependencies
 and no install scripts. The module exports a plain C ABI (`te_alloc`, `te_run`, `te_mcp`, ...), so
 browsers and other runtimes can load it the same way. Built with `tools/build-wasm.sh` (only the
 `wasm32-unknown-unknown` Rust target is needed). The WebAssembly build produces byte-identical
@@ -318,7 +318,7 @@ and the simulator.
   KiCad 7, 8 and 9 were not tried. Zones are written unfilled (press B in KiCad; its rule check
   refills them itself). The schematic is for hand-off, not for reading: generic box symbols with a
   net label on every pin, no wires. A reference designator that has no clear place on the
-  silkscreen is left off it (1 of 109 on the examples) and stays on the fabrication layer.
+  silkscreen is left off it and stays on the fabrication layer (none of 109 on the examples).
   `tinyeda export --format kicad_pcb` writes the board alone; without the library files that
   `build` puts next to it, KiCad warns that it cannot find the `tinyeda` library.
 - **No KiCad netlist or schematic import** yet.

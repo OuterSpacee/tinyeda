@@ -25,7 +25,7 @@ test; electrical rule check on the schematic. Rules and severities are KiCad's d
 
 Checks that KiCad has switched off by default, and that are therefore not part of this: Assigned footprint doesn't match footprint filters; Footprint component type doesn't match footprint pads; Footprint doesn't match symbol's footprint filters; Footprint has no courtyard defined; Four connection points are joined together; Global label only appears once in the schematic; SPICE model issue; Track endpoint not centered on via; Tuning profile track geometries.
 
-Reference designators: 108 of the 109 footprints have theirs on the silkscreen. tinyeda leaves one off
+Reference designators: 109 of the 109 footprints have theirs on the silkscreen. tinyeda leaves a designator off
 when no place is clear of pads, holes, other text and the board edge; it is then on the fabrication layer only.
 
 ## Damaged copies: KiCad has to object
@@ -71,17 +71,17 @@ board, refills the zones and checks it. KiCad has no command that places and rou
 
 | Example | `tinyeda build` (script to all files) | `kicad-cli pcb drc` (check of the finished board) |
 |---|--:|--:|
-| 555-blinker | 494 ms | 1,836 ms |
-| attiny85-node | 605 ms | 1,884 ms |
-| h-bridge | 951 ms | 1,868 ms |
-| i2c-sensor | 192 ms | 1,835 ms |
-| led-matrix | 1,457 ms | 1,901 ms |
-| mcu-breakout | 1,870 ms | 1,900 ms |
-| regulator-3v3 | 225 ms | 1,823 ms |
-| sallen-key | 360 ms | 1,812 ms |
-| usbc-power | 266 ms | 1,805 ms |
+| 555-blinker | 495 ms | 2,228 ms |
+| attiny85-node | 864 ms | 2,198 ms |
+| h-bridge | 1,125 ms | 2,060 ms |
+| i2c-sensor | 197 ms | 1,965 ms |
+| led-matrix | 1,502 ms | 2,040 ms |
+| mcu-breakout | 1,979 ms | 1,840 ms |
+| regulator-3v3 | 227 ms | 1,764 ms |
+| sallen-key | 368 ms | 1,868 ms |
+| usbc-power | 295 ms | 1,911 ms |
 
 | Size on disk | Bytes | Files |
 |---|--:|--:|
-| `tinyeda.exe` | 1,251,328 | 1 |
+| `tinyeda.exe` | 1,261,056 | 1 |
 | KiCad install folder | 4,798,818,193 | 30,750 |
