@@ -1,6 +1,6 @@
 [package]
 name = "tinyeda-wasm"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 license = "Apache-2.0"
 description = "WebAssembly build of tinyeda (plain C ABI, no bindings generator needed)"

@@ -1,6 +1,6 @@
 {
   "name": "tinyeda",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Tiny headless electronics design engine (WebAssembly): circuit script to ERC, schematic, simulation, routed 2-layer board, DRC and Gerbers. Includes a CLI and an MCP server.",
   "license": "Apache-2.0",
   "repository": {

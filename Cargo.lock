@@ -19,14 +19,14 @@ dependencies = [
 
 [[package]]
 name = "tinyeda"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "miniz_oxide",
 ]
 
 [[package]]
 name = "tinyeda-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "tinyeda",
 ]
