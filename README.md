@@ -2,7 +2,7 @@
 
 **A tiny headless electronics design engine.** Write a circuit as a short text script; get an
 electrical rule check, a schematic, a simulation, a placed and routed 2-layer board that passes
-its own design rule check, and the files a board house asks for. One 1 MB binary, a WebAssembly
+its own design rule check, and the files a board house asks for. One 1.2 MB binary, a WebAssembly
 build and an MCP server. Pure Rust, one dependency (miniz_oxide, for PNG), no network,
 byte-identical output on every run.
 
