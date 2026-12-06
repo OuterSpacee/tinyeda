@@ -8,7 +8,7 @@
     "url": "git+https://github.com/OuterSpacee/tinyeda.git",
     "directory": "npm"
   },
-  "homepage": "https://github.com/OuterSpacee/tinyeda#readme",
+  "homepage": "https://synvor.com/open-source/tinyeda",
   "keywords": ["eda", "pcb", "gerber", "schematic", "spice", "kicad", "mcp", "wasm", "electronics"],
   "main": "index.js",
   "types": "index.d.ts",
