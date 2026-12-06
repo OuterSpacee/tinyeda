@@ -6,6 +6,8 @@ its own design rule check, and the files a board house asks for. One 1.2 MB bina
 build and an MCP server. Pure Rust, one dependency (miniz_oxide, for PNG), no network,
 byte-identical output on every run.
 
+Documentation: [synvor.com/open-source/tinyeda](https://synvor.com/open-source/tinyeda)
+
 <p align="center">
   <img src="docs/img/555-schematic.png" width="49%" alt="schematic drawn by tinyeda from examples/555-blinker.eda">
   <img src="docs/img/555-board.png" width="44%" alt="routed board drawn by tinyeda from the same script">

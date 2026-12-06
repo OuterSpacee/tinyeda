@@ -5,6 +5,7 @@ edition = "2021"
 license = "Apache-2.0"
 description = "A tiny headless electronics design engine: circuit script to checked schematic, simulation, routed 2-layer board and Gerbers."
 repository = "https://github.com/OuterSpacee/tinyeda"
+homepage = "https://synvor.com/open-source/tinyeda"
 readme = "README.md"
 keywords = ["eda", "pcb", "gerber", "schematic", "spice"]
 categories = ["command-line-utilities", "science"]
