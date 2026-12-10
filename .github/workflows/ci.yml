@@ -2,7 +2,27 @@ name: CI
 
 on:
   push:
+    branches: [main]
+    paths-ignore:
+      - "README.md"
+      - "SKILL.md"
+      - "AGENTS.md"
+      - "CONTRIBUTING.md"
+      - "llms.txt"
+      - "docs/**"
   pull_request:
+    paths-ignore:
+      - "README.md"
+      - "SKILL.md"
+      - "AGENTS.md"
+      - "CONTRIBUTING.md"
+      - "llms.txt"
+      - "docs/**"
+
+# A newer push to the same branch or pull request replaces the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
