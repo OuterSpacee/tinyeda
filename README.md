@@ -1,12 +1,31 @@
-# tinyeda
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/wordmark-on-dark.svg">
+    <img src="docs/brand/wordmark-on-light.svg" alt="tinyeda" height="52">
+  </picture>
+</h1>
 
-**A tiny headless electronics design engine.** Write a circuit as a short text script; get an
-electrical rule check, a schematic, a simulation, a placed and routed 2-layer board that passes
-its own design rule check, and the files a board house asks for. One 1.2 MB binary, a WebAssembly
-build and an MCP server. Pure Rust, one dependency (miniz_oxide, for PNG), no network,
-byte-identical output on every run.
+<p align="center"><b>Headless circuit design for scripts and agents</b></p>
 
-Documentation: [synvor.com/open-source/tinyeda](https://synvor.com/open-source/tinyeda)
+<p align="center">
+  <a href="https://www.npmjs.com/package/tinyeda"><img src="https://img.shields.io/npm/v/tinyeda?label=npm&color=3FB26F" alt="npm version"></a>
+  <a href="https://crates.io/crates/tinyeda"><img src="https://img.shields.io/crates/v/tinyeda?label=crates.io&color=3FB26F" alt="crates.io version"></a>
+  <a href="https://github.com/OuterSpacee/tinyeda/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/OuterSpacee/tinyeda/ci.yml?branch=main&label=CI" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-8b949e" alt="Licence: Apache-2.0"></a>
+</p>
+
+<p align="center">
+  <a href="https://synvor.com/open-source/tinyeda">Documentation</a> ·
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#for-ai-agents">For AI agents</a> ·
+  <a href="#examples">Examples</a> ·
+  <a href="#benchmarks">Benchmarks</a>
+</p>
+
+Write a circuit as a short text script; get an electrical rule check, a schematic, a simulation,
+a placed and routed 2-layer board that passes its own design rule check, and the files a board
+house asks for. One 1.2 MB binary, a WebAssembly build and an MCP server. Pure Rust, one
+dependency (miniz_oxide, for PNG), no network, byte-identical output on every run.
 
 <p align="center">
   <img src="docs/img/555-schematic.png" width="49%" alt="schematic drawn by tinyeda from examples/555-blinker.eda">
